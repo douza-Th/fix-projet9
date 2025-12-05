@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Admin Dashboard</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        background: #eef2f7;
+      }
+      header {
+        background: #1f2937;
+        color: white;
+        padding: 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      main {
+        padding: 24px;
+      }
+      button {
+        padding: 8px 12px;
+      }
+      .card {
+        background: white;
+        padding: 16px;
+        border-radius: 8px;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+        max-width: 800px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>Admin Dashboard</div>
+      <div><button id="logoutBtn">Se déconnecter</button></div>
+    </header>
+    <main>
+      <div class="card">
+        <h3>Informations administrateur</h3>
+        <pre id="info">Chargement...</pre>
+      </div>
+    </main>
+
+    <script>
+      async function load() {
+        const token = localStorage.getItem("token");
+        if (!token) {
+          window.location = "/";
+          return;
+        }
+
+        try {
+          const r = await fetch("/api/admin/me", {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (r.status === 401 || r.status === 403) {
+            localStorage.removeItem("token");
+            window.location = "/";
+            return;
+          }
+          const data = await r.json();
+          document.getElementById("info").textContent = JSON.stringify(
+            data,
+            null,
+            2
+          );
+        } catch (err) {
+          document.getElementById("info").textContent =
+            "Erreur: " + err.message;
+        }
+      }
+
+      document
+        .getElementById("logoutBtn")
+        .addEventListener("click", async () => {
+          const token = localStorage.getItem("token");
+          await fetch("/api/auth/logout", {
+            method: "POST",
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          localStorage.removeItem("token");
+          window.location = "/";
+        });
+
+      load();
+    </script>
+  </body>
+</html>
